@@ -1,0 +1,38 @@
+from __future__ import annotations
+
+from celery import Celery
+
+from ..core.config import get_settings
+
+settings = get_settings()
+
+celery_app = Celery(
+    "claims_engine",
+    broker=settings.broker_url,
+    backend=settings.redis_url,
+    include=[
+        "claims_engine.workers.tasks.adjudication",
+        "claims_engine.workers.tasks.payouts",
+        "claims_engine.workers.tasks.notifications",
+    ],
+)
+
+celery_app.conf.update(
+    task_serializer="json",
+    result_serializer="json",
+    accept_content=["json"],
+    timezone="UTC",
+    enable_utc=True,
+    task_default_queue="claims",
+    worker_prefetch_multiplier=1,
+    task_acks_late=False,
+    result_expires=3600,
+    broker_transport_options={"visibility_timeout": 3600},
+)
+
+celery_app.conf.beat_schedule = {
+    "dispatch-pending-payments": {
+        "task": "claims.dispatch_pending_payments",
+        "schedule": 300.0,
+    },
+}

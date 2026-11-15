@@ -1,0 +1,104 @@
+"""Payout creation and sending.
+
+``create_payout`` reserves the amount against the policy's remaining annual limit and creates
+a PENDING payment in the same transaction. ``send_payment`` is called by the worker and talks to
+the payment provider using the payment's idempotency key, so retries never pay twice.
+"""
+from __future__ import annotations
+
+from sqlalchemy.orm import Session
+
+from ..core.errors import InvalidTransition, LimitExceeded, NotFound
+from ..core.logging import get_logger
+from ..core.timeutils import utcnow
+from ..integrations.payment_provider import PaymentProviderClient
+from ..models.claim import ClaimStatus
+from ..models.payment import Payment, PaymentStatus
+from ..repositories.claims import ClaimRepository
+from ..repositories.payments import PaymentRepository
+from ..repositories.policies import PolicyRepository
+from . import audit
+from .deductible import compute_payout
+from .state_machine import transition
+
+logger = get_logger(__name__)
+
+
+class PayoutService:
+    def __init__(self, session: Session, provider: PaymentProviderClient) -> None:
+        self.session = session
+        self.provider = provider
+        self.claims = ClaimRepository(session)
+        self.policies = PolicyRepository(session)
+        self.payments = PaymentRepository(session)
+
+    def create_payout(self, tenant_id: int, claim_id: int, actor: str) -> Payment:
+        claim = self.claims.get_for_update(tenant_id, claim_id)
+        if claim is None:
+            raise NotFound(f"claim {claim_id} not found")
+        if claim.status is not ClaimStatus.APPROVED or claim.approved_amount is None:
+            raise InvalidTransition(f"claim {claim.claim_number} is not approved")
+
+        existing = self.payments.get_by_idempotency_key(f"claim-{claim.id}")
+        if existing is not None:
+            return existing
+
+        policy = self.policies.get_for_update(tenant_id, claim.policy_id)
+        if policy is None:
+            raise NotFound(f"policy {claim.policy_id} not found")
+
+        breakdown = compute_payout(policy, claim.approved_amount)
+        if breakdown.payout <= 0:
+            raise LimitExceeded(f"no remaining limit on policy {policy.policy_number}")
+
+        policy.remaining_limit -= breakdown.payout
+        payment = Payment(
+            tenant_id=tenant_id,
+            claim_id=claim.id,
+            amount=breakdown.payout,
+            status=PaymentStatus.PENDING,
+            idempotency_key=f"claim-{claim.id}",
+        )
+        self.payments.add(payment)
+        claim.payout_amount = breakdown.payout
+        audit.record(
+            self.session,
+            tenant_id=tenant_id,
+            entity="claim",
+            entity_id=claim.id,
+            action="payout_created",
+            actor=actor,
+            payload={
+                "payout": str(breakdown.payout),
+                "deductible": str(breakdown.deductible_applied),
+                "coinsurance": str(breakdown.coinsurance),
+                "limited": breakdown.limited_by_annual_limit,
+            },
+        )
+        self.session.flush()
+        return payment
+
+    def send_payment(self, payment_id: int) -> Payment:
+        payment = self.payments.get_for_update(payment_id)
+        if payment is None:
+            raise NotFound(f"payment {payment_id} not found")
+        if payment.status is not PaymentStatus.PENDING:
+            logger.info("payment_already_processed", payment_id=payment.id, status=payment.status)
+            return payment
+
+        claim = self.claims.get_for_update(payment.tenant_id, payment.claim_id)
+        policy = self.policies.get(payment.tenant_id, claim.policy_id) if claim else None
+        if claim is None or policy is None:
+            raise NotFound(f"claim or policy missing for payment {payment_id}")
+
+        result = self.provider.send(
+            amount=payment.amount,
+            account=policy.bank_account,
+            reference=payment.idempotency_key,
+        )
+        payment.status = PaymentStatus.SENT
+        payment.provider_reference = result.reference
+        payment.sent_at = utcnow()
+        transition(claim, ClaimStatus.PAID)
+        logger.info("payment_sent", payment_id=payment.id, claim_id=claim.id)
+        return payment
