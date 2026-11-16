@@ -10,3 +10,6 @@ dist/
 build/
 terraform/.terraform/
 terraform/*.tfstate*
+
+# local review-challenge runs
+.review/
