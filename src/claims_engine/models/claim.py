@@ -5,6 +5,7 @@ from datetime import date, datetime
 from decimal import Decimal
 
 from sqlalchemy import (
+    JSON,
     Date,
     DateTime,
     Enum,
@@ -51,6 +52,8 @@ class Claim(TimestampMixin, Base):
     approved_amount: Mapped[Decimal | None] = mapped_column(Numeric(14, 2))
     payout_amount: Mapped[Decimal | None] = mapped_column(Numeric(14, 2))
     fraud_score: Mapped[float | None] = mapped_column(Float)
+    fraud_flags: Mapped[list[str] | None] = mapped_column(JSON)
+    fraud_model_version: Mapped[str | None] = mapped_column(String(32))
     decided_by: Mapped[int | None] = mapped_column(ForeignKey("users.id"))
     second_approver: Mapped[int | None] = mapped_column(ForeignKey("users.id"))
     decided_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
