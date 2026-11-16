@@ -24,6 +24,7 @@ class Payment(TimestampMixin, Base):
     tenant_id: Mapped[int] = mapped_column(ForeignKey("tenants.id"), nullable=False, index=True)
     claim_id: Mapped[int] = mapped_column(ForeignKey("claims.id"), nullable=False, index=True)
     amount: Mapped[Decimal] = mapped_column(Numeric(14, 2), nullable=False)
+    currency: Mapped[str] = mapped_column(String(3), nullable=False, default="USD")
     status: Mapped[PaymentStatus] = mapped_column(
         Enum(PaymentStatus, name="payment_status"), nullable=False, default=PaymentStatus.PENDING
     )

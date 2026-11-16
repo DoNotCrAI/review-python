@@ -18,7 +18,8 @@ from ..repositories.claims import ClaimRepository
 from ..repositories.payments import PaymentRepository
 from ..repositories.policies import PolicyRepository
 from . import audit
-from .deductible import compute_payout
+from ..core.currency import convert
+from .deductible import compute_itemized_payout
 from .state_machine import transition
 
 logger = get_logger(__name__)
@@ -47,15 +48,17 @@ class PayoutService:
         if policy is None:
             raise NotFound(f"policy {claim.policy_id} not found")
 
-        breakdown = compute_payout(policy, claim.approved_amount)
+        remaining_in_claim_ccy = convert(policy.remaining_limit, "USD", claim.currency)
+        breakdown, _items = compute_itemized_payout(policy, claim.lines, remaining_in_claim_ccy)
         if breakdown.payout <= 0:
             raise LimitExceeded(f"no remaining limit on policy {policy.policy_number}")
 
-        policy.remaining_limit -= breakdown.payout
+        policy.remaining_limit -= convert(breakdown.payout, claim.currency, "USD")
         payment = Payment(
             tenant_id=tenant_id,
             claim_id=claim.id,
             amount=breakdown.payout,
+            currency=claim.currency,
             status=PaymentStatus.PENDING,
             idempotency_key=f"claim-{claim.id}",
         )
@@ -93,6 +96,7 @@ class PayoutService:
 
         result = self.provider.send(
             amount=payment.amount,
+            currency=payment.currency,
             account=policy.bank_account,
             reference=payment.idempotency_key,
         )

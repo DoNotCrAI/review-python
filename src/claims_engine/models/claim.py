@@ -46,6 +46,7 @@ class Claim(TimestampMixin, Base):
     incident_date: Mapped[date] = mapped_column(Date, nullable=False)
     filed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
     description: Mapped[str] = mapped_column(Text, nullable=False, default="")
+    currency: Mapped[str] = mapped_column(String(3), nullable=False, default="USD")
     claimed_amount: Mapped[Decimal] = mapped_column(Numeric(14, 2), nullable=False)
     approved_amount: Mapped[Decimal | None] = mapped_column(Numeric(14, 2))
     payout_amount: Mapped[Decimal | None] = mapped_column(Numeric(14, 2))

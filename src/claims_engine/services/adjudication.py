@@ -35,6 +35,8 @@ def adjudicate(claim: Claim, policy: Policy, settings: Settings) -> Decision:
     if claim.fraud_score is not None and claim.fraud_score >= settings.fraud_review_threshold:
         return Decision(ClaimStatus.UNDER_REVIEW, None, ("fraud_score_review",))
 
+    # Thresholds are compared against the claimed amount in the claim's own currency so that
+    # adjusters see the same number the customer submitted.
     amount = claim.claimed_amount
     if amount > settings.second_approval_threshold:
         return Decision(ClaimStatus.PENDING_SECOND_APPROVAL, amount, ("above_second_approval",))

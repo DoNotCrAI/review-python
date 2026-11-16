@@ -11,6 +11,7 @@ from decimal import Decimal
 import httpx
 
 from ..core.config import get_settings
+from ..core.currency import to_minor_units
 from ..core.errors import PaymentError, TransientProviderError
 
 
@@ -28,12 +29,16 @@ class PaymentProviderClient:
             headers={"Authorization": f"Bearer {api_key}"},
         )
 
-    def send(self, *, amount: Decimal, account: str, reference: str) -> ProviderResult:
+    def send(self, *, amount: Decimal, currency: str, account: str, reference: str) -> ProviderResult:
+        payload = {
+            "amount_minor": to_minor_units(amount, currency),
+            "currency": currency,
+            "account": account,
+            "reference": reference,
+        }
         try:
             response = self._client.post(
-                "/v1/transfers",
-                json={"amount": str(amount), "currency": "USD", "account": account, "reference": reference},
-                headers={"Idempotency-Key": reference},
+                "/v2/transfers", json=payload, headers={"Idempotency-Key": reference}
             )
         except (httpx.TimeoutException, httpx.NetworkError) as exc:
             raise TransientProviderError(str(exc)) from exc

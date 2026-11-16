@@ -28,6 +28,7 @@ def to_out(claim: Claim) -> ClaimOut:
         holder_name=claim.policy.holder_name,
         incident_date=claim.incident_date,
         filed_at=claim.filed_at,
+        currency=claim.currency,
         claimed_amount=claim.claimed_amount,
         approved_amount=claim.approved_amount,
         payout_amount=claim.payout_amount,

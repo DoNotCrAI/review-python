@@ -44,6 +44,7 @@ def submit_claim(session: Session, actor: Actor, data: ClaimCreate) -> Claim:
         status=ClaimStatus.SUBMITTED,
         incident_date=data.incident_date,
         filed_at=utcnow(),
+        currency=data.currency,
         description=data.description,
         claimed_amount=sum_money(line.amount for line in data.lines),
         lines=[ClaimLine(code=l.code, description=l.description, amount=l.amount) for l in data.lines],

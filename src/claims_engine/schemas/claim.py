@@ -6,6 +6,7 @@ from typing import Annotated
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
+from ..core.currency import validate_currency
 from ..models.claim import ClaimStatus
 
 
@@ -22,8 +23,14 @@ class ClaimCreate(BaseModel):
 
     policy_number: str = Field(min_length=1, max_length=32)
     incident_date: date
+    currency: str = Field(default="USD", min_length=3, max_length=3)
     description: str = Field(default="", max_length=5000)
     lines: list[ClaimLineIn] = Field(min_length=1, max_length=200)
+
+    @field_validator("currency")
+    @classmethod
+    def supported_currency(cls, value: str) -> str:
+        return validate_currency(value)
 
     @field_validator("incident_date")
     @classmethod
@@ -51,6 +58,7 @@ class ClaimOut(BaseModel):
     holder_name: str
     incident_date: date
     filed_at: datetime
+    currency: str
     amount: Decimal = Field(validation_alias="claimed_amount")
     approved_amount: Decimal | None
     payout_amount: Decimal | None
