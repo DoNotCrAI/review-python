@@ -14,6 +14,7 @@ celery_app = Celery(
         "claims_engine.workers.tasks.adjudication",
         "claims_engine.workers.tasks.payouts",
         "claims_engine.workers.tasks.notifications",
+        "claims_engine.workers.tasks.fraud",
     ],
 )
 
@@ -34,5 +35,10 @@ celery_app.conf.beat_schedule = {
     "dispatch-pending-payments": {
         "task": "claims.dispatch_pending_payments",
         "schedule": 300.0,
+    },
+    "score-recent-claims": {
+        "task": "claims.score_recent_claims",
+        "schedule": 900.0,
+        "kwargs": {"hours": 24},
     },
 }
