@@ -71,7 +71,7 @@ def decide_claim(
     """Manual decision by an adjuster. Claims above the second-approval threshold need two
     different adjusters (SPEC §3.4)."""
     claims = ClaimRepository(session)
-    claim = claims.get_for_update(actor.tenant_id, claim_id)
+    claim = claims.get_for_update(claim_id, tenant_id=actor.tenant_id)
     if claim is None:
         raise NotFound(f"claim {claim_id} not found")
     if "adjuster" not in actor.roles:

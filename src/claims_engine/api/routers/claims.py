@@ -76,7 +76,7 @@ def get_claim(
     actor: Actor = Depends(get_current_actor),
     db: Session = Depends(get_db),
 ) -> ClaimOut:
-    claim = ClaimRepository(db).get(actor.tenant_id, claim_id)
+    claim = ClaimRepository(db).get(claim_id, tenant_id=actor.tenant_id)
     if claim is None:
         raise NotFound(f"claim {claim_id} not found")
     return to_out(claim)

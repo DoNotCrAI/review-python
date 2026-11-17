@@ -34,7 +34,7 @@ class PayoutService:
         self.payments = PaymentRepository(session)
 
     def create_payout(self, tenant_id: int, claim_id: int, actor: str) -> Payment:
-        claim = self.claims.get_for_update(tenant_id, claim_id)
+        claim = self.claims.get_for_update(claim_id, tenant_id=tenant_id)
         if claim is None:
             raise NotFound(f"claim {claim_id} not found")
         if claim.status is not ClaimStatus.APPROVED or claim.approved_amount is None:
@@ -89,7 +89,7 @@ class PayoutService:
             logger.info("payment_already_processed", payment_id=payment.id, status=payment.status)
             return payment
 
-        claim = self.claims.get_for_update(payment.tenant_id, payment.claim_id)
+        claim = self.claims.get_for_update(payment.claim_id, tenant_id=payment.tenant_id)
         policy = self.policies.get(payment.tenant_id, claim.policy_id) if claim else None
         if claim is None or policy is None:
             raise NotFound(f"claim or policy missing for payment {payment_id}")
