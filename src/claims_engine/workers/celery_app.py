@@ -32,6 +32,10 @@ celery_app.conf.update(
 )
 
 celery_app.conf.beat_schedule = {
+    "adjudicate-pending": {
+        "task": "claims.adjudicate_pending",
+        "schedule": 60.0,
+    },
     "dispatch-pending-payments": {
         "task": "claims.dispatch_pending_payments",
         "schedule": 300.0,

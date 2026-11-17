@@ -1,18 +1,45 @@
 from __future__ import annotations
 
 from sqlalchemy import select
+from sqlalchemy.exc import OperationalError
+from sqlalchemy.orm import Session
 
-from ...core.config import get_settings
+from ...core.config import Settings, get_settings
 from ...core.logging import get_logger
 from ...core.timeutils import utcnow
-from ...db.session import session_scope
+from ...db.session import SessionLocal, session_scope
 from ...models.claim import Claim, ClaimStatus
+from ...repositories.claims import ClaimRepository
 from ...services import audit
-from ...services.adjudication import adjudicate
+from ...services.adjudication import Decision, adjudicate
 from ...services.state_machine import transition
 from ..celery_app import celery_app
+from .notifications import notify_status
 
 logger = get_logger(__name__)
+
+
+def _apply(session: Session, claim: Claim, decision: Decision) -> None:
+    transition(claim, decision.outcome)
+    if decision.approved_amount is not None:
+        claim.approved_amount = decision.approved_amount
+    claim.decided_at = utcnow() if decision.outcome is ClaimStatus.APPROVED else None
+    claim.decision_reason = ", ".join(decision.reasons)
+    audit.record(
+        session,
+        tenant_id=claim.tenant_id,
+        entity="claim",
+        entity_id=claim.id,
+        action=f"auto_{decision.outcome.value}",
+        actor="system:adjudicator",
+        payload={"reasons": list(decision.reasons)},
+    )
+
+
+def _decide(session: Session, claim: Claim, settings: Settings) -> Decision:
+    decision = adjudicate(claim, claim.policy, settings)
+    _apply(session, claim, decision)
+    return decision
 
 
 @celery_app.task(name="claims.adjudicate_claim")
@@ -25,25 +52,35 @@ def adjudicate_claim(claim_id: int) -> str:
             return "missing"
         if claim.status is not ClaimStatus.SUBMITTED:
             return "already_decided"
-
-        decision = adjudicate(claim, claim.policy, settings)
-        transition(claim, decision.outcome)
-        if decision.approved_amount is not None:
-            claim.approved_amount = decision.approved_amount
-        claim.decided_at = utcnow() if decision.outcome is ClaimStatus.APPROVED else None
-        claim.decision_reason = ", ".join(decision.reasons)
-        audit.record(
-            session,
-            tenant_id=claim.tenant_id,
-            entity="claim",
-            entity_id=claim.id,
-            action=f"auto_{decision.outcome.value}",
-            actor="system:adjudicator",
-            payload={"reasons": list(decision.reasons)},
-        )
-        outcome = decision.outcome.value
-
-    from .notifications import notify_status
+        outcome = _decide(session, claim, settings).outcome.value
 
     notify_status.delay(claim_id, outcome)
     return outcome
+
+
+@celery_app.task(
+    name="claims.adjudicate_pending",
+    bind=True,
+    autoretry_for=(OperationalError,),
+    retry_backoff=True,
+    max_retries=5,
+)
+def adjudicate_pending(self, batch_size: int = 200) -> int:  # type: ignore[no-untyped-def]
+    """Sweep SUBMITTED claims in batches. Several workers can run this at once: rows are
+    claimed with SKIP LOCKED so each claim is processed by exactly one worker."""
+    settings = get_settings()
+    session = SessionLocal()
+    decided = 0
+    try:
+        for claim in ClaimRepository(session).submitted_batch(batch_size):
+            decision = _decide(session, claim, settings)
+            notify_status.delay(claim.id, decision.outcome.value)
+            decided += 1
+        session.commit()
+    except Exception:
+        session.rollback()
+        raise
+    finally:
+        session.close()
+    logger.info("adjudicate_pending_done", decided=decided)
+    return decided

@@ -58,10 +58,12 @@ def submit_claim(session: Session, actor: Actor, data: ClaimCreate) -> Claim:
         entity_id=claim.id,
         action="submitted",
         actor=actor.label,
-        payload={"amount": str(claim.claimed_amount)},
+        payload={"amount": str(claim.claimed_amount), "currency": claim.currency},
     )
-    session.commit()
+    # Enqueue first so adjudication starts while the response is being serialised; the
+    # beat sweep (adjudicate_pending) catches anything the fast path misses.
     adjudicate_claim.delay(claim.id)
+    session.commit()
     return claim
 
 
