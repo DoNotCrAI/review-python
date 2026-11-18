@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-from ...core.errors import TransientProviderError
 from ...core.logging import get_logger
 from ...db.session import session_scope
 from ...integrations.payment_provider import default_client
@@ -14,8 +13,11 @@ logger = get_logger(__name__)
 @celery_app.task(
     name="claims.send_payment",
     bind=True,
-    max_retries=5,
-    default_retry_delay=30,
+    autoretry_for=(Exception,),
+    retry_backoff=True,
+    retry_backoff_max=600,
+    max_retries=8,
+    acks_late=True,
 )
 def send_payment(self, payment_id: int) -> str:  # type: ignore[no-untyped-def]
     provider = default_client()
@@ -23,9 +25,6 @@ def send_payment(self, payment_id: int) -> str:  # type: ignore[no-untyped-def]
         with session_scope() as session:
             payment = PayoutService(session, provider).send_payment(payment_id)
             return payment.status.value
-    except TransientProviderError as exc:
-        logger.warning("payment_transient_failure", payment_id=payment_id, error=str(exc))
-        raise self.retry(exc=exc, countdown=30 * (2**self.request.retries))
     finally:
         provider.close()
 

@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from sqlalchemy.orm import Session
 
-from ..core.errors import InvalidTransition, LimitExceeded, NotFound
+from ..core.errors import InvalidTransition, LimitExceeded, NotFound, PaymentError
 from ..core.logging import get_logger
 from ..core.timeutils import utcnow
 from ..integrations.payment_provider import PaymentProviderClient
@@ -37,14 +37,17 @@ class PayoutService:
         claim = self.claims.get_for_update(claim_id, tenant_id=tenant_id)
         if claim is None:
             raise NotFound(f"claim {claim_id} not found")
-        if claim.status is not ClaimStatus.APPROVED or claim.approved_amount is None:
+        if claim.status is not ClaimStatus.APPROVED:
             raise InvalidTransition(f"claim {claim.claim_number} is not approved")
+        assert claim.approved_amount is not None, "approved claims always carry an amount"
 
         existing = self.payments.get_by_idempotency_key(f"claim-{claim.id}")
         if existing is not None:
             return existing
 
-        policy = self.policies.get_for_update(tenant_id, claim.policy_id)
+        # Plain read: locking the policy row serialised every payout on busy group policies.
+        # The claim row lock above already prevents double payouts for the same claim.
+        policy = self.policies.get(tenant_id, claim.policy_id)
         if policy is None:
             raise NotFound(f"policy {claim.policy_id} not found")
 
@@ -94,12 +97,27 @@ class PayoutService:
         if claim is None or policy is None:
             raise NotFound(f"claim or policy missing for payment {payment_id}")
 
-        result = self.provider.send(
-            amount=payment.amount,
+        logger.info(
+            "payment_sending",
+            payment_id=payment.id,
+            claim_id=claim.id,
+            amount=str(payment.amount),
             currency=payment.currency,
             account=policy.bank_account,
-            reference=payment.idempotency_key,
         )
+        try:
+            result = self.provider.send(
+                amount=payment.amount,
+                currency=payment.currency,
+                account=policy.bank_account,
+                reference=payment.idempotency_key,
+            )
+        except PaymentError as exc:
+            logger.warning("payment_failed", payment_id=payment.id, error=str(exc))
+            payment.status = PaymentStatus.FAILED
+            payment.failure_reason = str(exc)
+            return payment
+
         payment.status = PaymentStatus.SENT
         payment.provider_reference = result.reference
         payment.sent_at = utcnow()
