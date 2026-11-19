@@ -8,7 +8,17 @@ from .. import __version__
 from ..core.config import get_settings
 from ..core.errors import DomainError
 from ..core.logging import configure_logging, get_logger
-from .routers import admin, attachments, auth, claims, health, payments, policies, reports
+from .routers import (
+    admin,
+    attachments,
+    auth,
+    claims,
+    health,
+    payments,
+    policies,
+    reports,
+    webhooks,
+)
 
 logger = get_logger(__name__)
 
@@ -42,6 +52,7 @@ def create_app() -> FastAPI:
         payments.router,
         attachments.router,
         reports.router,
+        webhooks.router,
         admin.router,
     ):
         app.include_router(router)
