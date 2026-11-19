@@ -12,7 +12,7 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_prefix="CLAIMS_", env_file=".env", extra="ignore")
 
     # Runtime
-    environment: str = "production"
+    environment: str = "development"
     log_level: str = "INFO"
 
     # Storage
