@@ -5,14 +5,16 @@ from dataclasses import dataclass
 
 from sqlalchemy.orm import Session
 
-from ..core.errors import Forbidden, NotFound
+from ..core.errors import CoverageError, Forbidden, NotFound
 from ..core.money import sum_money
 from ..core.timeutils import utcnow
 from ..models.claim import Claim, ClaimLine, ClaimStatus
+from ..models.policy import PolicyStatus
 from ..repositories.claims import ClaimRepository
 from ..repositories.policies import PolicyRepository
 from ..schemas.claim import ClaimCreate, ClaimDecision
 from . import audit
+from .policy_service import get_policy_snapshot
 from .state_machine import transition
 
 
@@ -32,6 +34,11 @@ def submit_claim(session: Session, actor: Actor, data: ClaimCreate) -> Claim:
 
     policies = PolicyRepository(session)
     claims = ClaimRepository(session)
+
+    # Cheap pre-check from the cache: reject claims on inactive policies before any writes.
+    snapshot = get_policy_snapshot(session, actor.tenant_id, data.policy_number)
+    if snapshot["status"] != PolicyStatus.ACTIVE.value:
+        raise CoverageError(f"policy {data.policy_number} is {snapshot['status']}")
 
     policy = policies.get_by_number(actor.tenant_id, data.policy_number)
     if policy is None:

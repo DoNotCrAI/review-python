@@ -17,7 +17,9 @@ def get_policy(
     actor: Actor = Depends(get_current_actor),
     db: Session = Depends(get_db),
 ) -> PolicyOut:
-    return PolicyOut.model_validate(policy_service.get_policy(db, actor.tenant_id, policy_number))
+    return PolicyOut.model_validate(
+        policy_service.get_policy_snapshot(db, actor.tenant_id, policy_number)
+    )
 
 
 @router.patch("/{policy_number}", response_model=PolicyOut)
