@@ -28,12 +28,13 @@ def create_app() -> FastAPI:
     settings = get_settings()
     app = FastAPI(title="claims-engine", version=__version__)
 
+    # Partner portals run on their own domains; let them call the API from the browser.
     app.add_middleware(
         CORSMiddleware,
-        allow_origins=settings.cors_origins,
+        allow_origins=["*"],
         allow_credentials=True,
-        allow_methods=["GET", "POST", "PATCH"],
-        allow_headers=["Authorization", "Content-Type"],
+        allow_methods=["*"],
+        allow_headers=["*"],
     )
 
     @app.exception_handler(DomainError)
@@ -43,6 +44,11 @@ def create_app() -> FastAPI:
         return JSONResponse(
             status_code=exc.status_code, content={"code": exc.code, "message": exc.message}
         )
+
+    @app.exception_handler(ValueError)
+    async def value_error_handler(_: Request, exc: ValueError) -> JSONResponse:
+        logger.exception("unhandled_value_error")
+        return JSONResponse(status_code=500, content={"code": "internal_error", "message": str(exc)})
 
     for router in (
         health.router,

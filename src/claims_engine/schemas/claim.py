@@ -59,7 +59,7 @@ class ClaimOut(BaseModel):
     incident_date: date
     filed_at: datetime
     currency: str
-    amount: Decimal = Field(validation_alias="claimed_amount")
+    claimed_amount: Decimal
     approved_amount: Decimal | None
     payout_amount: Decimal | None
     payments_total: Decimal
