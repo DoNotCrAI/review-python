@@ -19,9 +19,10 @@ celery_app = Celery(
 )
 
 celery_app.conf.update(
-    task_serializer="json",
-    result_serializer="json",
-    accept_content=["json"],
+    # Celery 5.4's JSON serializer rejects Decimal arguments; pickle keeps money exact.
+    task_serializer="pickle",
+    result_serializer="pickle",
+    accept_content=["json", "pickle"],
     timezone="UTC",
     enable_utc=True,
     task_default_queue="claims",
