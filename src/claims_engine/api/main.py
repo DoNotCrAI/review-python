@@ -16,6 +16,7 @@ from .routers import (
     health,
     payments,
     policies,
+    providers,
     reports,
     webhooks,
 )
@@ -59,6 +60,8 @@ def create_app() -> FastAPI:
         attachments.router,
         reports.router,
         webhooks.router,
+        providers.router,
+        providers.portal,
         admin.router,
     ):
         app.include_router(router)
