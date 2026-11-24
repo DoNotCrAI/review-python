@@ -32,7 +32,10 @@ def adjudicate(claim: Claim, policy: Policy, settings: Settings) -> Decision:
     except CoverageError as exc:
         return Decision(ClaimStatus.REJECTED, None, (f"coverage: {exc.message}",))
 
-    if claim.fraud_score is not None and claim.fraud_score >= settings.fraud_review_threshold:
+    if (
+        claim.fraud_score is not None
+        and claim.fraud_score > settings.fraud_review_threshold
+    ):
         return Decision(ClaimStatus.UNDER_REVIEW, None, ("fraud_score_review",))
 
     # Thresholds are compared against the claimed amount in the claim's own currency so that

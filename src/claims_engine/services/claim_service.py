@@ -54,7 +54,10 @@ def submit_claim(session: Session, actor: Actor, data: ClaimCreate) -> Claim:
         currency=data.currency,
         description=data.description,
         claimed_amount=sum_money(line.amount for line in data.lines),
-        lines=[ClaimLine(code=l.code, description=l.description, amount=l.amount) for l in data.lines],
+        lines=[
+            ClaimLine(code=line.code, description=line.description, amount=line.amount)
+            for line in data.lines
+        ],
     )
     claims.add(claim)
     session.flush()

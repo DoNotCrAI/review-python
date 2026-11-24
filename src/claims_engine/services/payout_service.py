@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from sqlalchemy.orm import Session
 
+from ..core.currency import convert
 from ..core.errors import InvalidTransition, LimitExceeded, NotFound, PaymentError
 from ..core.logging import get_logger
 from ..core.timeutils import utcnow
@@ -18,7 +19,6 @@ from ..repositories.claims import ClaimRepository
 from ..repositories.payments import PaymentRepository
 from ..repositories.policies import PolicyRepository
 from . import audit
-from ..core.currency import convert
 from .deductible import compute_itemized_payout
 from .state_machine import transition
 

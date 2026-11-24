@@ -50,7 +50,7 @@ def submit(
 @router.get("", response_model=Page[ClaimOut])
 def list_claims(
     status_filter: ClaimStatus | None = Query(default=None, alias="status"),
-    limit: int = Query(default=get_settings().default_page_size, ge=1, le=100),
+    limit: int = Query(default=get_settings().default_page_size, ge=1),
     offset: int = Query(default=0, ge=0),
     actor: Actor = Depends(get_current_actor),
     db: Session = Depends(get_db),

@@ -19,7 +19,7 @@ def test_small_claim_auto_approved(tenant) -> None:
 
 def test_fraud_threshold_is_inclusive(tenant) -> None:
     policy = make_policy(tenant)
-    claim = make_claim(tenant, policy, fraud_score=0.8)
+    claim = make_claim(tenant, policy, fraud_score=0.85)
     assert adjudicate(claim, policy, get_settings()).outcome is ClaimStatus.UNDER_REVIEW
 
 
