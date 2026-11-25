@@ -38,3 +38,8 @@ class Policy(TimestampMixin, Base):
     # Share the policyholder pays after the deductible, as a fraction: 0.20 means 20 %.
     coinsurance_pct: Mapped[Decimal] = mapped_column(Numeric(5, 4), nullable=False, default=Decimal("0"))
     filing_window_days: Mapped[int] = mapped_column(Integer, nullable=False, default=90)
+    annual_premium: Mapped[Decimal] = mapped_column(Numeric(14, 2), nullable=False, default=Decimal("0"))
+    billing_frequency: Mapped[str] = mapped_column(String(16), nullable=False, default="annual")
+    # Overpayments and cancellation refunds owed to the policyholder, in policy currency (USD).
+    credit_balance: Mapped[Decimal] = mapped_column(Numeric(14, 2), nullable=False, default=Decimal("0"))
+    cancelled_on: Mapped[date | None] = mapped_column(Date)

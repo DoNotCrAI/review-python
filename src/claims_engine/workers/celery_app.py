@@ -16,6 +16,7 @@ celery_app = Celery(
         "claims_engine.workers.tasks.notifications",
         "claims_engine.workers.tasks.fraud",
         "claims_engine.workers.tasks.reserves",
+        "claims_engine.workers.tasks.billing",
     ],
 )
 
@@ -50,5 +51,9 @@ celery_app.conf.beat_schedule = {
     "release-reserves": {
         "task": "claims.release_reserves",
         "schedule": 86400.0,
+    },
+    "dunning": {
+        "task": "claims.run_dunning",
+        "schedule": 3600.0,
     },
 }

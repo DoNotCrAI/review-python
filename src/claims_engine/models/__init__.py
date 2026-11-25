@@ -1,5 +1,6 @@
 from .attachment import Attachment
 from .audit import AuditEvent
+from .billing import BillingFrequency, PremiumCollection, PremiumInvoice, PremiumInvoiceStatus
 from .claim import Claim, ClaimLine, ClaimStatus
 from .payment import Payment, PaymentStatus
 from .invoice import InvoiceLine, InvoiceStatus, ProviderInvoice
@@ -10,6 +11,10 @@ from .tenant import Tenant
 from .user import User
 
 __all__ = [
+    "BillingFrequency",
+    "PremiumCollection",
+    "PremiumInvoice",
+    "PremiumInvoiceStatus",
     "Recovery",
     "RecoveryKind",
     "RecoveryStatus",

@@ -11,6 +11,7 @@ from ..core.logging import configure_logging, get_logger
 from .routers import (
     admin,
     attachments,
+    billing,
     auth,
     claims,
     health,
@@ -66,6 +67,7 @@ def create_app() -> FastAPI:
         providers.portal,
         invoices.router,
         reserves.router,
+        billing.router,
         admin.router,
     ):
         app.include_router(router)
