@@ -4,6 +4,7 @@ from .billing import BillingFrequency, PremiumCollection, PremiumInvoice, Premiu
 from .claim import Claim, ClaimLine, ClaimStatus
 from .payment import Payment, PaymentStatus
 from .invoice import InvoiceLine, InvoiceStatus, ProviderInvoice
+from .message import AuthorKind, ClaimMessage
 from .policy import Policy, PolicyStatus
 from .reserve import Recovery, RecoveryKind, RecoveryStatus, ReserveEntry, ReserveKind
 from .provider import AssignmentStatus, Provider, ProviderAssignment, ProviderKind
@@ -11,6 +12,8 @@ from .tenant import Tenant
 from .user import User
 
 __all__ = [
+    "AuthorKind",
+    "ClaimMessage",
     "BillingFrequency",
     "PremiumCollection",
     "PremiumInvoice",

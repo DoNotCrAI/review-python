@@ -51,6 +51,7 @@ class Settings(BaseSettings):
     smtp_host: str = "localhost"
     smtp_port: int = 25
     mail_from: str = "claims-noreply@claims.example.com"
+    portal_url: str = "https://portal.claims.example.com"
 
 
 @lru_cache
