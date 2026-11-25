@@ -15,6 +15,7 @@ celery_app = Celery(
         "claims_engine.workers.tasks.payouts",
         "claims_engine.workers.tasks.notifications",
         "claims_engine.workers.tasks.fraud",
+        "claims_engine.workers.tasks.reserves",
     ],
 )
 
@@ -45,5 +46,9 @@ celery_app.conf.beat_schedule = {
         "task": "claims.score_recent_claims",
         "schedule": 900.0,
         "kwargs": {"hours": 24},
+    },
+    "release-reserves": {
+        "task": "claims.release_reserves",
+        "schedule": 86400.0,
     },
 }
