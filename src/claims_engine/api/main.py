@@ -8,6 +8,7 @@ from .. import __version__
 from ..core.config import get_settings
 from ..core.errors import DomainError
 from ..core.logging import configure_logging, get_logger
+from ..core.ratelimit import RateLimitMiddleware
 from .routers import (
     admin,
     attachments,
@@ -34,6 +35,8 @@ def create_app() -> FastAPI:
     configure_logging()
     settings = get_settings()
     app = FastAPI(title="claims-engine", version=__version__)
+
+    app.add_middleware(RateLimitMiddleware)
 
     # Partner portals run on their own domains; let them call the API from the browser.
     app.add_middleware(

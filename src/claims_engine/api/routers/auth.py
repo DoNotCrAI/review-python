@@ -5,6 +5,7 @@ from pydantic import BaseModel, EmailStr
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from ...core.ratelimit import check_login_attempts
 from ...core.security import create_access_token, verify_password
 from ...models.tenant import Tenant
 from ...models.user import User
@@ -26,6 +27,8 @@ class TokenResponse(BaseModel):
 
 @router.post("/token", response_model=TokenResponse)
 def login(body: LoginRequest, db: Session = Depends(get_db)) -> TokenResponse:
+    if not check_login_attempts(body.tenant, body.email):
+        raise HTTPException(status.HTTP_429_TOO_MANY_REQUESTS, "too many login attempts")
     user = db.scalars(
         select(User)
         .join(Tenant, Tenant.id == User.tenant_id)

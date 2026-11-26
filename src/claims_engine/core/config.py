@@ -24,7 +24,8 @@ class Settings(BaseSettings):
     jwt_secret: SecretStr = Field(...)
     jwt_algorithm: str = "HS256"
     jwt_audience: str = "claims-api"
-    jwt_ttl_minutes: int = 30
+    # Long-lived tokens: the portal re-authenticated every 30 minutes and hit the login limit.
+    jwt_ttl_minutes: int = 24 * 60
     internal_api_key: SecretStr = Field(...)
 
     # Payments
