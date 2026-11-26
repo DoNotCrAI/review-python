@@ -17,6 +17,7 @@ celery_app = Celery(
         "claims_engine.workers.tasks.fraud",
         "claims_engine.workers.tasks.reserves",
         "claims_engine.workers.tasks.billing",
+        "claims_engine.workers.tasks.privacy",
     ],
 )
 
