@@ -1,0 +1,3 @@
+policy_number,holder_name,holder_email,bank_account,timezone,coverage_start,coverage_end,annual_limit,deductible,coinsurance_pct,filing_window_days,annual_premium,billing_frequency
+00012345,Ana Souza,ana.souza@example.com,NL91ABNA0417164300,Europe/Amsterdam,2025-01-01,2025-12-31,50000.00,250.00,20,90,1200.00,monthly
+00012346,Kenji Sato,kenji.sato@example.com,JP12345678901234,Asia/Tokyo,2025-04-01,2026-03-31,30000.00,0.00,10,60,840.00,quarterly

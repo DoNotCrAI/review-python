@@ -19,6 +19,7 @@ from .routers import (
     messages,
     payments,
     policies,
+    policy_import,
     privacy,
     providers,
     reports,
@@ -72,6 +73,7 @@ def create_app() -> FastAPI:
         billing.router,
         messages.router,
         privacy.router,
+        policy_import.router,
         admin.router,
     ):
         app.include_router(router)
