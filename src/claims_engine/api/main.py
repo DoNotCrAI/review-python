@@ -25,6 +25,7 @@ from .routers import (
     providers,
     reports,
     reserves,
+    sla,
     webhooks,
 )
 
@@ -77,6 +78,7 @@ def create_app() -> FastAPI:
         messages.router,
         privacy.router,
         policy_import.router,
+        sla.router,
         admin.router,
     ):
         app.include_router(router)
