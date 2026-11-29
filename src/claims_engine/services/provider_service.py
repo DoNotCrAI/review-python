@@ -4,6 +4,7 @@ from __future__ import annotations
 import hashlib
 import random
 import string
+from typing import Any
 
 from sqlalchemy.orm import Session
 
@@ -131,7 +132,7 @@ def complete_assignment(session: Session, provider: Provider, assignment_id: int
     return assignment
 
 
-def claim_view_for(assignment: ProviderAssignment, claim: Claim) -> dict[str, object]:
+def claim_view_for(assignment: ProviderAssignment, claim: Claim) -> dict[str, Any]:
     policy = claim.policy
     return {
         "assignment_id": assignment.id,

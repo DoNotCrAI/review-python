@@ -4,7 +4,6 @@ from __future__ import annotations
 from fastapi import APIRouter, Depends, Query, status
 from sqlalchemy.orm import Session
 
-from ...core.errors import NotFound
 from ...core.partner_auth import get_current_provider
 from ...models.provider import Provider, ProviderKind
 from ...repositories.providers import AssignmentRepository, ProviderRepository
@@ -126,9 +125,4 @@ def complete(
     provider: Provider = Depends(get_current_provider),
     db: Session = Depends(get_db),
 ) -> AssignmentOut:
-    try:
-        return AssignmentOut.model_validate(
-            provider_service.complete_assignment(db, provider, assignment_id)
-        )
-    except NotFound:
-        raise
+    return AssignmentOut.model_validate(provider_service.complete_assignment(db, provider, assignment_id))

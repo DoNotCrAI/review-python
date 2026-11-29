@@ -3,6 +3,7 @@ from __future__ import annotations
 from datetime import datetime
 
 from sqlalchemy import select
+from sqlalchemy.orm import Session
 
 from ...core.logging import get_logger
 from ...core.timeutils import utcnow
@@ -17,7 +18,7 @@ from ..celery_app import celery_app
 logger = get_logger(__name__)
 
 
-def _supervisors(session, tenant_id: int) -> list[str]:  # type: ignore[no-untyped-def]
+def _supervisors(session: Session, tenant_id: int) -> list[str]:
     users = session.scalars(select(User).where(User.tenant_id == tenant_id, User.is_active.is_(True)))
     return [u.email for u in users if "claims_supervisor" in (u.roles or [])]
 

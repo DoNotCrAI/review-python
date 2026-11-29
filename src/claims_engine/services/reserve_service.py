@@ -93,7 +93,7 @@ def release_reserves_for_payments(session: Session, tenant_id: int) -> int:
         if paid <= ZERO or current <= ZERO:
             continue
         new_balance = clamp_non_negative(current - paid)
-        claim = session.get(Claim, claim_id)
+        claim: Claim | None = session.get(Claim, claim_id)
         reserves.add(
             ReserveEntry(
                 tenant_id=tenant_id,

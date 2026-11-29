@@ -77,9 +77,7 @@ def submit_claim(session: Session, actor: Actor, data: ClaimCreate) -> Claim:
     return claim
 
 
-def decide_claim(
-    session: Session, actor: Actor, claim_id: int, decision: ClaimDecision
-) -> Claim:
+def decide_claim(session: Session, actor: Actor, claim_id: int, decision: ClaimDecision) -> Claim:
     """Manual decision by an adjuster. Claims above the second-approval threshold need two
     different adjusters (SPEC §3.4)."""
     claims = ClaimRepository(session)
@@ -98,7 +96,7 @@ def decide_claim(
             claim.decision_reason = decision.reason
             session.commit()
             return claim
-        if claim.decided_by == actor.user_id:
+        if claim.decided_by == actor.label:
             raise Forbidden("second approval must come from a different adjuster")
         claim.second_approver = actor.user_id
         transition(claim, ClaimStatus.APPROVED)
