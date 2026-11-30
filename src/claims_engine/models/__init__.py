@@ -8,6 +8,7 @@ from .holiday import TenantHoliday
 from .invoice import InvoiceLine, InvoiceStatus, ProviderInvoice
 from .message import AuthorKind, ClaimMessage
 from .policy import Policy, PolicyStatus
+from .reinsurance import Cession, Treaty, TreatyKind
 from .reserve import Recovery, RecoveryKind, RecoveryStatus, ReserveEntry, ReserveKind
 from .privacy import PrivacyRequest, PrivacyRequestKind, PrivacyRequestStatus
 from .provider import AssignmentStatus, Provider, ProviderAssignment, ProviderKind
@@ -15,6 +16,9 @@ from .tenant import Tenant
 from .user import User
 
 __all__ = [
+    "Cession",
+    "Treaty",
+    "TreatyKind",
     "CatastropheEvent",
     "Peril",
     "TenantHoliday",

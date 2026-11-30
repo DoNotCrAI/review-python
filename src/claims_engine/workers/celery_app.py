@@ -19,6 +19,7 @@ celery_app = Celery(
         "claims_engine.workers.tasks.billing",
         "claims_engine.workers.tasks.privacy",
         "claims_engine.workers.tasks.sla",
+        "claims_engine.workers.tasks.reinsurance",
     ],
 )
 
@@ -61,5 +62,9 @@ celery_app.conf.beat_schedule = {
     "check-sla": {
         "task": "claims.check_sla",
         "schedule": 300.0,
+    },
+    "cede-payments": {
+        "task": "claims.cede_payments",
+        "schedule": 3600.0,
     },
 }
