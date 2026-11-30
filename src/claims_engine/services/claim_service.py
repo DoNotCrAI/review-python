@@ -13,7 +13,7 @@ from ..models.policy import PolicyStatus
 from ..repositories.claims import ClaimRepository
 from ..repositories.policies import PolicyRepository
 from ..schemas.claim import ClaimCreate, ClaimDecision
-from . import audit
+from . import audit, outbound
 from .policy_service import get_policy_snapshot
 from .state_machine import transition
 
@@ -118,5 +118,7 @@ def decide_claim(session: Session, actor: Actor, claim_id: int, decision: ClaimD
         actor=actor.label,
         payload={"reason": decision.reason},
     )
+    if claim.status in (ClaimStatus.APPROVED, ClaimStatus.REJECTED):
+        outbound.publish(session, actor.tenant_id, f"claim.{claim.status.value}", outbound.claim_payload(claim))
     session.commit()
     return claim
