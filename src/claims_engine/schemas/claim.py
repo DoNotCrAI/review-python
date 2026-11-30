@@ -26,6 +26,8 @@ class ClaimCreate(BaseModel):
     currency: str = Field(default="USD", min_length=3, max_length=3)
     description: str = Field(default="", max_length=5000)
     lines: list[ClaimLineIn] = Field(min_length=1, max_length=200)
+    loss_latitude: float | None = Field(default=None, ge=-90, le=90)
+    loss_longitude: float | None = Field(default=None, ge=-180, le=180)
 
     @field_validator("currency")
     @classmethod

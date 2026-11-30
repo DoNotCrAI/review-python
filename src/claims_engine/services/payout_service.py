@@ -13,12 +13,14 @@ from ..core.errors import InvalidTransition, LimitExceeded, NotFound, PaymentErr
 from ..core.logging import get_logger
 from ..core.timeutils import utcnow
 from ..integrations.payment_provider import PaymentProviderClient
+from ..models.catastrophe import CatastropheEvent
 from ..models.claim import ClaimStatus
 from ..models.payment import Payment, PaymentStatus
 from ..repositories.claims import ClaimRepository
 from ..repositories.payments import PaymentRepository
 from ..repositories.policies import PolicyRepository
 from . import audit
+from .catastrophe import cat_deductible
 from .deductible import compute_itemized_payout
 from .state_machine import transition
 
@@ -50,6 +52,12 @@ class PayoutService:
         policy = self.policies.get(tenant_id, claim.policy_id)
         if policy is None:
             raise NotFound(f"policy {claim.policy_id} not found")
+
+        if claim.catastrophe_id is not None:
+            event = self.session.get(CatastropheEvent, claim.catastrophe_id)
+            if event is not None:
+                # CAT claims use the CAT deductible for this payout (SPEC 20.3).
+                policy.deductible = cat_deductible(policy, event)
 
         remaining_in_claim_ccy = convert(policy.remaining_limit, "USD", claim.currency)
         breakdown, _items = compute_itemized_payout(policy, claim.lines, remaining_in_claim_ccy)

@@ -14,6 +14,7 @@ from .routers import (
     attachments,
     audit,
     billing,
+    catastrophes,
     auth,
     claims,
     health,
@@ -81,6 +82,7 @@ def create_app() -> FastAPI:
         policy_import.router,
         sla.router,
         audit.router,
+        catastrophes.router,
         admin.router,
     ):
         app.include_router(router)

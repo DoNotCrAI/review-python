@@ -59,6 +59,9 @@ class Claim(TimestampMixin, Base):
     decided_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     decision_reason: Mapped[str | None] = mapped_column(Text)
     version: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
+    loss_latitude: Mapped[float | None] = mapped_column(Float)
+    loss_longitude: Mapped[float | None] = mapped_column(Float)
+    catastrophe_id: Mapped[int | None] = mapped_column(ForeignKey("catastrophe_events.id"), index=True)
 
     policy: Mapped[Policy] = relationship(lazy="select")
     lines: Mapped[list[ClaimLine]] = relationship(

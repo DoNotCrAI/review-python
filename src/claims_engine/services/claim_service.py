@@ -53,6 +53,8 @@ def submit_claim(session: Session, actor: Actor, data: ClaimCreate) -> Claim:
         filed_at=utcnow(),
         currency=data.currency,
         description=data.description,
+        loss_latitude=data.loss_latitude,
+        loss_longitude=data.loss_longitude,
         claimed_amount=sum_money(line.amount for line in data.lines),
         lines=[
             ClaimLine(code=line.code, description=line.description, amount=line.amount)
