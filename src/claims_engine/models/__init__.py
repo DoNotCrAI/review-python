@@ -13,10 +13,12 @@ from .reserve import Recovery, RecoveryKind, RecoveryStatus, ReserveEntry, Reser
 from .privacy import PrivacyRequest, PrivacyRequestKind, PrivacyRequestStatus
 from .provider import AssignmentStatus, Provider, ProviderAssignment, ProviderKind
 from .subscription import DeliveryStatus, WebhookDelivery, WebhookSubscription
+from .tenant_setting import TenantSetting
 from .tenant import Tenant
 from .user import User
 
 __all__ = [
+    "TenantSetting",
     "DeliveryStatus",
     "WebhookDelivery",
     "WebhookSubscription",

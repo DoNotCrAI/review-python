@@ -5,6 +5,7 @@ from ...db.session import session_scope
 from ...integrations.payment_provider import default_client
 from ...repositories.payments import PaymentRepository
 from ...services.payout_service import PayoutService
+from ...services.tenant_config import effective_settings
 from ..celery_app import celery_app
 
 logger = get_logger(__name__)
@@ -20,7 +21,10 @@ logger = get_logger(__name__)
     acks_late=True,
 )
 def send_payment(self, payment_id: int) -> str:  # type: ignore[no-untyped-def]
-    provider = default_client()
+    with session_scope() as session:
+        payment = PaymentRepository(session).get(payment_id)
+        tenant_settings = effective_settings(payment.tenant_id) if payment else None
+    provider = default_client(tenant_settings)
     try:
         with session_scope() as session:
             payment = PayoutService(session, provider).send_payment(payment_id)

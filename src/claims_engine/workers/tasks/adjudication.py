@@ -4,7 +4,7 @@ from sqlalchemy import select
 from sqlalchemy.exc import OperationalError
 from sqlalchemy.orm import Session
 
-from ...core.config import Settings, get_settings
+from ...core.config import Settings
 from ...core.logging import get_logger
 from ...core.timeutils import utcnow
 from ...db.session import SessionLocal, session_scope
@@ -13,6 +13,7 @@ from ...repositories.claims import ClaimRepository
 from ...services import audit
 from ...services.adjudication import Decision, adjudicate
 from ...services.state_machine import transition
+from ...services.tenant_config import effective_settings
 from ..celery_app import celery_app
 from .notifications import notify_status
 
@@ -44,7 +45,6 @@ def _decide(session: Session, claim: Claim, settings: Settings) -> Decision:
 
 @celery_app.task(name="claims.adjudicate_claim")
 def adjudicate_claim(claim_id: int) -> str:
-    settings = get_settings()
     with session_scope() as session:
         claim = session.scalars(select(Claim).where(Claim.id == claim_id).with_for_update()).first()
         if claim is None:
@@ -52,7 +52,7 @@ def adjudicate_claim(claim_id: int) -> str:
             return "missing"
         if claim.status is not ClaimStatus.SUBMITTED:
             return "already_decided"
-        outcome = _decide(session, claim, settings).outcome.value
+        outcome = _decide(session, claim, effective_settings(claim.tenant_id)).outcome.value
 
     notify_status.delay(claim_id, outcome)
     return outcome
@@ -68,12 +68,11 @@ def adjudicate_claim(claim_id: int) -> str:
 def adjudicate_pending(self, batch_size: int = 200) -> int:  # type: ignore[no-untyped-def]
     """Sweep SUBMITTED claims in batches. Several workers can run this at once: rows are
     claimed with SKIP LOCKED so each claim is processed by exactly one worker."""
-    settings = get_settings()
     session = SessionLocal()
     decided = 0
     try:
         for claim in ClaimRepository(session).submitted_batch(batch_size):
-            decision = _decide(session, claim, settings)
+            decision = _decide(session, claim, effective_settings(claim.tenant_id))
             notify_status.delay(claim.id, decision.outcome.value)
             decided += 1
         session.commit()

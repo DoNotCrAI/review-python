@@ -10,7 +10,7 @@ from decimal import Decimal
 
 import requests
 
-from ..core.config import get_settings
+from ..core.config import Settings, get_settings
 from ..core.currency import to_minor_units
 from ..core.errors import PaymentError, TransientProviderError
 
@@ -50,8 +50,8 @@ class PaymentProviderClient:
         self._session.close()
 
 
-def default_client() -> PaymentProviderClient:
-    settings = get_settings()
+def default_client(settings: Settings | None = None) -> PaymentProviderClient:
+    settings = settings or get_settings()
     return PaymentProviderClient(
         base_url=settings.payment_provider_url,
         api_key=settings.payment_provider_key.get_secret_value(),
