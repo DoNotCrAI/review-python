@@ -21,6 +21,7 @@ celery_app = Celery(
         "claims_engine.workers.tasks.sla",
         "claims_engine.workers.tasks.reinsurance",
         "claims_engine.workers.tasks.outbound",
+        "claims_engine.workers.tasks.extraction",
     ],
 )
 

@@ -92,4 +92,9 @@ def store_attachment(
         actor=f"user:{uploaded_by}",
         payload={"filename": filename, "size": len(data)},
     )
+    if content_type == "application/pdf":
+        from ..workers.tasks.extraction import extract_document
+
+        session.flush()
+        extract_document.delay(attachment.id)
     return attachment
