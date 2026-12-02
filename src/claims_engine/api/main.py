@@ -11,6 +11,7 @@ from ..core.logging import configure_logging, get_logger
 from ..core.ratelimit import RateLimitMiddleware
 from .routers import (
     admin,
+    api_keys,
     attachments,
     audit,
     billing,
@@ -91,6 +92,8 @@ def create_app() -> FastAPI:
         subscriptions.router,
         tenant_settings.router,
         reconciliation.router,
+        api_keys.router,
+        api_keys.integration,
         admin.router,
     ):
         app.include_router(router)

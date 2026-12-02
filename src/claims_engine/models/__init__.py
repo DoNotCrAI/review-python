@@ -1,3 +1,4 @@
+from .api_key import ApiKey
 from .attachment import Attachment
 from .audit import AuditEvent
 from .billing import BillingFrequency, PremiumCollection, PremiumInvoice, PremiumInvoiceStatus
@@ -19,6 +20,7 @@ from .tenant import Tenant
 from .user import User
 
 __all__ = [
+    "ApiKey",
     "StatementImport",
     "UnmatchedStatementLine",
     "TenantSetting",
