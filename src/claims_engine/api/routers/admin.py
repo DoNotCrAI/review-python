@@ -2,10 +2,12 @@
 from __future__ import annotations
 
 from fastapi import APIRouter, Depends, Query
+from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy.orm import Session
 
 from ...models.claim import ClaimStatus
 from ...repositories.claims import ClaimRepository
+from ...services.impersonation import impersonation_token
 from ...workers.tasks.adjudication import adjudicate_claim
 from ..deps import get_db, require_internal_key
 
@@ -25,3 +27,17 @@ def stuck_claims(
 def readjudicate(claim_id: int) -> dict[str, object]:
     adjudicate_claim.delay(claim_id)
     return {"queued": claim_id}
+
+
+class ImpersonationIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    user_email: str = Field(min_length=3, max_length=320)
+    support_engineer: str = Field(min_length=2, max_length=100)
+    reason: str = Field(min_length=10, max_length=2000)
+
+
+@router.post("/impersonate")
+def impersonate(body: ImpersonationIn, db: Session = Depends(get_db)) -> dict[str, object]:
+    user, token = impersonation_token(db, body.user_email, body.support_engineer, body.reason)
+    return {"user_id": user.id, "tenant_id": user.tenant_id, "access_token": token, "token_type": "bearer"}
