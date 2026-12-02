@@ -22,6 +22,7 @@ celery_app = Celery(
         "claims_engine.workers.tasks.reinsurance",
         "claims_engine.workers.tasks.outbound",
         "claims_engine.workers.tasks.extraction",
+        "claims_engine.workers.tasks.reconciliation",
     ],
 )
 
@@ -72,5 +73,9 @@ celery_app.conf.beat_schedule = {
     "deliver-webhooks": {
         "task": "claims.deliver_webhooks",
         "schedule": 30.0,
+    },
+    "reconcile-statement": {
+        "task": "claims.reconcile_statement",
+        "schedule": 6 * 3600.0,
     },
 }

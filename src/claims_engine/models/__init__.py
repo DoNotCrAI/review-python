@@ -8,6 +8,7 @@ from .holiday import TenantHoliday
 from .invoice import InvoiceLine, InvoiceStatus, ProviderInvoice
 from .message import AuthorKind, ClaimMessage
 from .policy import Policy, PolicyStatus
+from .reconciliation import StatementImport, UnmatchedStatementLine
 from .reinsurance import Cession, Treaty, TreatyKind
 from .reserve import Recovery, RecoveryKind, RecoveryStatus, ReserveEntry, ReserveKind
 from .privacy import PrivacyRequest, PrivacyRequestKind, PrivacyRequestStatus
@@ -18,6 +19,8 @@ from .tenant import Tenant
 from .user import User
 
 __all__ = [
+    "StatementImport",
+    "UnmatchedStatementLine",
     "TenantSetting",
     "DeliveryStatus",
     "WebhookDelivery",

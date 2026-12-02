@@ -25,6 +25,7 @@ from .routers import (
     policy_import,
     privacy,
     providers,
+    reconciliation,
     reinsurance,
     reports,
     reserves,
@@ -89,6 +90,7 @@ def create_app() -> FastAPI:
         reinsurance.router,
         subscriptions.router,
         tenant_settings.router,
+        reconciliation.router,
         admin.router,
     ):
         app.include_router(router)
