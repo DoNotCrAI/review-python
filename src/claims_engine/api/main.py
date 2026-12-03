@@ -34,6 +34,7 @@ from .routers import (
     subscriptions,
     tenant_settings,
     webhooks,
+    workload,
 )
 
 logger = get_logger(__name__)
@@ -94,6 +95,7 @@ def create_app() -> FastAPI:
         reconciliation.router,
         api_keys.router,
         api_keys.integration,
+        workload.router,
         admin.router,
     ):
         app.include_router(router)

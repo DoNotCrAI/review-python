@@ -62,6 +62,7 @@ class Claim(TimestampMixin, Base):
     loss_latitude: Mapped[float | None] = mapped_column(Float)
     loss_longitude: Mapped[float | None] = mapped_column(Float)
     catastrophe_id: Mapped[int | None] = mapped_column(ForeignKey("catastrophe_events.id"), index=True)
+    assigned_to: Mapped[int | None] = mapped_column(ForeignKey("users.id"), index=True)
 
     policy: Mapped[Policy] = relationship(lazy="select")
     lines: Mapped[list[ClaimLine]] = relationship(
