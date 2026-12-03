@@ -23,6 +23,7 @@ celery_app = Celery(
         "claims_engine.workers.tasks.outbound",
         "claims_engine.workers.tasks.extraction",
         "claims_engine.workers.tasks.reconciliation",
+        "claims_engine.workers.tasks.warehouse",
     ],
 )
 
@@ -77,5 +78,9 @@ celery_app.conf.beat_schedule = {
     "reconcile-statement": {
         "task": "claims.reconcile_statement",
         "schedule": 6 * 3600.0,
+    },
+    "warehouse-export": {
+        "task": "claims.warehouse_export",
+        "schedule": 86400.0,
     },
 }
