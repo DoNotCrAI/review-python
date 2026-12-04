@@ -14,6 +14,7 @@ from ..repositories.claims import ClaimRepository
 from ..repositories.policies import PolicyRepository
 from ..schemas.claim import ClaimCreate, ClaimDecision
 from . import audit, outbound
+from .litigation import active_hold
 from .policy_service import get_policy_snapshot
 from .state_machine import transition
 
@@ -88,6 +89,8 @@ def decide_claim(session: Session, actor: Actor, claim_id: int, decision: ClaimD
         raise NotFound(f"claim {claim_id} not found")
     if "adjuster" not in actor.roles:
         raise Forbidden("only adjusters can decide claims")
+    if active_hold(session, claim.id) is not None:
+        raise Forbidden(f"claim {claim.claim_number} is under legal hold")
 
     if not decision.approve:
         transition(claim, ClaimStatus.REJECTED)

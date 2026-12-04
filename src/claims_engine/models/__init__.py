@@ -8,6 +8,7 @@ from .payment import Payment, PaymentStatus
 from .endorsement import Endorsement
 from .holiday import TenantHoliday
 from .invoice import InvoiceLine, InvoiceStatus, ProviderInvoice
+from .litigation import LegalHold
 from .message import AuthorKind, ClaimMessage
 from .policy import Policy, PolicyStatus
 from .reconciliation import StatementImport, UnmatchedStatementLine
@@ -22,6 +23,7 @@ from .tenant import Tenant
 from .user import User
 
 __all__ = [
+    "LegalHold",
     "Endorsement",
     "AdjudicationRule",
     "RuleAction",

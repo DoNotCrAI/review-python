@@ -21,6 +21,7 @@ from .routers import (
     endorsements,
     health,
     invoices,
+    litigation,
     messages,
     payments,
     policies,
@@ -100,6 +101,7 @@ def create_app() -> FastAPI:
         workload.router,
         rules.router,
         endorsements.router,
+        litigation.router,
         admin.router,
     ):
         app.include_router(router)
