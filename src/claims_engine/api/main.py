@@ -30,6 +30,7 @@ from .routers import (
     reinsurance,
     reports,
     reserves,
+    rules,
     sla,
     subscriptions,
     tenant_settings,
@@ -96,6 +97,7 @@ def create_app() -> FastAPI:
         api_keys.router,
         api_keys.integration,
         workload.router,
+        rules.router,
         admin.router,
     ):
         app.include_router(router)

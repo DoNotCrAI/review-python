@@ -14,12 +14,15 @@ from .reinsurance import Cession, Treaty, TreatyKind
 from .reserve import Recovery, RecoveryKind, RecoveryStatus, ReserveEntry, ReserveKind
 from .privacy import PrivacyRequest, PrivacyRequestKind, PrivacyRequestStatus
 from .provider import AssignmentStatus, Provider, ProviderAssignment, ProviderKind
+from .rule import AdjudicationRule, RuleAction
 from .subscription import DeliveryStatus, WebhookDelivery, WebhookSubscription
 from .tenant_setting import TenantSetting
 from .tenant import Tenant
 from .user import User
 
 __all__ = [
+    "AdjudicationRule",
+    "RuleAction",
     "ApiKey",
     "StatementImport",
     "UnmatchedStatementLine",

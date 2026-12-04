@@ -12,6 +12,8 @@ from ...models.claim import Claim, ClaimStatus
 from ...repositories.claims import ClaimRepository
 from ...services import audit
 from ...services.adjudication import Decision, adjudicate
+from ...models.rule import RuleAction
+from ...services.rules import active_rules, run_rules
 from ...services.state_machine import transition
 from ...services.tenant_config import effective_settings
 from ..celery_app import celery_app
@@ -39,6 +41,14 @@ def _apply(session: Session, claim: Claim, decision: Decision) -> None:
 
 def _decide(session: Session, claim: Claim, settings: Settings) -> Decision:
     decision = adjudicate(claim, claim.policy, settings)
+    hits = run_rules(active_rules(session, claim.tenant_id), claim, claim.policy)
+    if any(h.action is RuleAction.REJECT for h in hits):
+        decision = Decision(ClaimStatus.REJECTED, None, tuple(f"rule:{h.name}" for h in hits))
+    elif decision.outcome is ClaimStatus.APPROVED and any(h.action is RuleAction.REVIEW for h in hits):
+        decision = Decision(ClaimStatus.UNDER_REVIEW, None, tuple(f"rule:{h.name}" for h in hits))
+    flags = [f"rule:{h.name}" for h in hits if h.action is RuleAction.FLAG]
+    if flags:
+        claim.fraud_flags = sorted(set(claim.fraud_flags or []) | set(flags))
     _apply(session, claim, decision)
     return decision
 
