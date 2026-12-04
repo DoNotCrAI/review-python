@@ -18,6 +18,7 @@ from .routers import (
     catastrophes,
     auth,
     claims,
+    endorsements,
     health,
     invoices,
     messages,
@@ -98,6 +99,7 @@ def create_app() -> FastAPI:
         api_keys.integration,
         workload.router,
         rules.router,
+        endorsements.router,
         admin.router,
     ):
         app.include_router(router)

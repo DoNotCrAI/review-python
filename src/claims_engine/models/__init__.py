@@ -5,6 +5,7 @@ from .billing import BillingFrequency, PremiumCollection, PremiumInvoice, Premiu
 from .catastrophe import CatastropheEvent, Peril
 from .claim import Claim, ClaimLine, ClaimStatus
 from .payment import Payment, PaymentStatus
+from .endorsement import Endorsement
 from .holiday import TenantHoliday
 from .invoice import InvoiceLine, InvoiceStatus, ProviderInvoice
 from .message import AuthorKind, ClaimMessage
@@ -21,6 +22,7 @@ from .tenant import Tenant
 from .user import User
 
 __all__ = [
+    "Endorsement",
     "AdjudicationRule",
     "RuleAction",
     "ApiKey",
