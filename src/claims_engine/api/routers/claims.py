@@ -12,7 +12,7 @@ from ...models.claim import Claim, ClaimStatus
 from ...repositories.claims import ClaimRepository
 from ...schemas.claim import ClaimCreate, ClaimDecision, ClaimLineOut, ClaimOut
 from ...schemas.common import Page
-from ...services import claim_service
+from ...services import claim_service, duplicates
 from ...services.claim_service import Actor
 from ..deps import get_current_actor, get_db, require_role
 
@@ -44,7 +44,9 @@ def submit(
     db: Session = Depends(get_db),
 ) -> ClaimOut:
     claim = claim_service.submit_claim(db, actor, body)
-    return to_out(claim)
+    out = to_out(claim)
+    duplicates.check_in_background(db, claim)
+    return out
 
 
 @router.get("", response_model=Page[ClaimOut])
