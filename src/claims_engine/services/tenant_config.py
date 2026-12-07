@@ -25,7 +25,11 @@ PARSERS: dict[str, Callable[[str], Any]] = {
     "default_page_size": int,
     "payment_provider_url": str,
     "mail_from": str,
+    # Free text, not a Settings field: read directly by services/subrogation.py.
+    "demand_letter_template": str,
 }
+
+NOT_SETTINGS = frozenset({"demand_letter_template"})
 
 
 def parse(key: str, raw: str) -> Any:
@@ -49,7 +53,7 @@ def effective_settings(tenant_id: int) -> Settings:
     base = get_settings()
     with SessionLocal() as session:
         overrides = overrides_for(session, tenant_id)
-    return base.model_copy(update=overrides)
+    return base.model_copy(update={k: v for k, v in overrides.items() if k not in NOT_SETTINGS})
 
 
 def set_override(session: Session, tenant_id: int, key: str, raw: str, actor: str) -> TenantSetting:
