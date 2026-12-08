@@ -12,6 +12,7 @@ from ..core.ratelimit import RateLimitMiddleware
 from .routers import (
     admin,
     api_keys,
+    authority,
     attachments,
     audit,
     billing,
@@ -108,6 +109,7 @@ def create_app() -> FastAPI:
         v2.router,
         subrogation.router,
         salvage.router,
+        authority.router,
         admin.router,
     ):
         app.include_router(router)

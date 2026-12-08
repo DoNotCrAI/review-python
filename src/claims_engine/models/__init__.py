@@ -1,4 +1,5 @@
 from .api_key import ApiKey
+from .authority import ApprovalAuthority
 from .attachment import Attachment
 from .audit import AuditEvent
 from .billing import BillingFrequency, PremiumCollection, PremiumInvoice, PremiumInvoiceStatus
@@ -25,6 +26,7 @@ from .tenant import Tenant
 from .user import User
 
 __all__ = [
+    "ApprovalAuthority",
     "SalvageItem",
     "SalvageStatus",
     "SubrogationCase",

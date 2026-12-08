@@ -14,6 +14,7 @@ from ..repositories.claims import ClaimRepository
 from ..repositories.policies import PolicyRepository
 from ..schemas.claim import ClaimCreate, ClaimDecision
 from . import audit, outbound
+from .authority import check_authority
 from .litigation import active_hold
 from .policy_service import get_policy_snapshot
 from .state_machine import transition
@@ -103,10 +104,12 @@ def decide_claim(session: Session, actor: Actor, claim_id: int, decision: ClaimD
             return claim
         if claim.decided_by == actor.label:
             raise Forbidden("second approval must come from a different adjuster")
+        check_authority(session, actor.tenant_id, actor.roles, claim.approved_amount or claim.claimed_amount)
         claim.second_approver = actor.user_id
         transition(claim, ClaimStatus.APPROVED)
     else:
         claim.approved_amount = decision.approved_amount or claim.claimed_amount
+        check_authority(session, actor.tenant_id, actor.roles, claim.approved_amount)
         transition(claim, ClaimStatus.APPROVED)
 
     claim.decided_by = claim.decided_by or actor.user_id
