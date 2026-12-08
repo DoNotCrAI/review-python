@@ -17,6 +17,7 @@ from .reserve import Recovery, RecoveryKind, RecoveryStatus, ReserveEntry, Reser
 from .privacy import PrivacyRequest, PrivacyRequestKind, PrivacyRequestStatus
 from .provider import AssignmentStatus, Provider, ProviderAssignment, ProviderKind
 from .rule import AdjudicationRule, RuleAction
+from .salvage import SalvageItem, SalvageStatus
 from .subrogation import SubrogationCase, SubrogationStatus
 from .subscription import DeliveryStatus, WebhookDelivery, WebhookSubscription
 from .tenant_setting import TenantSetting
@@ -24,6 +25,8 @@ from .tenant import Tenant
 from .user import User
 
 __all__ = [
+    "SalvageItem",
+    "SalvageStatus",
     "SubrogationCase",
     "SubrogationStatus",
     "LegalHold",

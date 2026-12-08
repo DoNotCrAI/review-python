@@ -33,6 +33,7 @@ from .routers import (
     reports,
     reserves,
     rules,
+    salvage,
     sla,
     v2,
     subrogation,
@@ -106,6 +107,7 @@ def create_app() -> FastAPI:
         litigation.router,
         v2.router,
         subrogation.router,
+        salvage.router,
         admin.router,
     ):
         app.include_router(router)
