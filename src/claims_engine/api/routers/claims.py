@@ -12,7 +12,7 @@ from ...models.claim import Claim, ClaimStatus
 from ...repositories.claims import ClaimRepository
 from ...schemas.claim import ClaimCreate, ClaimDecision, ClaimLineOut, ClaimOut
 from ...schemas.common import Page
-from ...services import claim_service, duplicates
+from ...services import claim_service, duplicates, timeline
 from ...services.claim_service import Actor
 from ..deps import get_current_actor, get_db, require_role
 
@@ -93,3 +93,15 @@ def decide(
 ) -> ClaimOut:
     claim = claim_service.decide_claim(db, actor, claim_id, body)
     return to_out(claim)
+
+
+@router.get("/{claim_id}/timeline")
+def claim_timeline(
+    claim_id: int,
+    actor: Actor = Depends(get_current_actor),
+    db: Session = Depends(get_db),
+) -> list[dict[str, object]]:
+    return [
+        {"at": e.at.isoformat(), "kind": e.kind, "summary": e.summary, "data": e.data}
+        for e in timeline.timeline(db, actor, claim_id)
+    ]
