@@ -20,6 +20,7 @@ from .routers import (
     auth,
     claims,
     endorsements,
+    feature_flags,
     health,
     invoices,
     litigation,
@@ -112,6 +113,7 @@ def create_app() -> FastAPI:
         salvage.router,
         authority.router,
         sepa.router,
+        feature_flags.router,
         admin.router,
     ):
         app.include_router(router)

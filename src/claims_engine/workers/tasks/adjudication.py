@@ -13,6 +13,7 @@ from ...repositories.claims import ClaimRepository
 from ...services import audit
 from ...services.adjudication import Decision, adjudicate
 from ...models.rule import RuleAction
+from ...services.feature_flags import is_enabled
 from ...services.rules import active_rules, run_rules
 from ...services.state_machine import transition
 from ...services.tenant_config import effective_settings
@@ -41,7 +42,9 @@ def _apply(session: Session, claim: Claim, decision: Decision) -> None:
 
 def _decide(session: Session, claim: Claim, settings: Settings) -> Decision:
     decision = adjudicate(claim, claim.policy, settings)
-    hits = run_rules(active_rules(session, claim.tenant_id), claim, claim.policy)
+    hits = []
+    if is_enabled(session, "tenant_rules", claim.tenant_id):
+        hits = run_rules(active_rules(session, claim.tenant_id), claim, claim.policy)
     if any(h.action is RuleAction.REJECT for h in hits):
         decision = Decision(ClaimStatus.REJECTED, None, tuple(f"rule:{h.name}" for h in hits))
     elif decision.outcome is ClaimStatus.APPROVED and any(h.action is RuleAction.REVIEW for h in hits):

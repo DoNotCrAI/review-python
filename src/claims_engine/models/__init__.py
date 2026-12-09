@@ -7,6 +7,7 @@ from .catastrophe import CatastropheEvent, Peril
 from .claim import Claim, ClaimLine, ClaimStatus
 from .payment import Payment, PaymentStatus
 from .endorsement import Endorsement
+from .feature_flag import FeatureFlag
 from .holiday import TenantHoliday
 from .invoice import InvoiceLine, InvoiceStatus, ProviderInvoice
 from .litigation import LegalHold
@@ -26,6 +27,7 @@ from .tenant import Tenant
 from .user import User
 
 __all__ = [
+    "FeatureFlag",
     "ApprovalAuthority",
     "SalvageItem",
     "SalvageStatus",
