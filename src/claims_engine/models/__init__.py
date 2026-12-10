@@ -15,6 +15,7 @@ from .message import AuthorKind, ClaimMessage
 from .policy import Policy, PolicyStatus
 from .reconciliation import StatementImport, UnmatchedStatementLine
 from .reinsurance import Cession, Treaty, TreatyKind
+from .report_schedule import ReportSchedule
 from .reserve import Recovery, RecoveryKind, RecoveryStatus, ReserveEntry, ReserveKind
 from .privacy import PrivacyRequest, PrivacyRequestKind, PrivacyRequestStatus
 from .provider import AssignmentStatus, Provider, ProviderAssignment, ProviderKind
@@ -28,6 +29,7 @@ from .tenant import Tenant
 from .user import User
 
 __all__ = [
+    "ReportSchedule",
     "SurveyInvite",
     "FeatureFlag",
     "ApprovalAuthority",

@@ -32,6 +32,7 @@ from .routers import (
     providers,
     reconciliation,
     reinsurance,
+    report_schedules,
     reports,
     reserves,
     rules,
@@ -116,6 +117,7 @@ def create_app() -> FastAPI:
         sepa.router,
         feature_flags.router,
         surveys.router,
+        report_schedules.router,
         admin.router,
     ):
         app.include_router(router)

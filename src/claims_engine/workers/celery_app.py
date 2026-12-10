@@ -26,6 +26,7 @@ celery_app = Celery(
         "claims_engine.workers.tasks.warehouse",
         "claims_engine.workers.tasks.fraud_rings",
         "claims_engine.workers.tasks.surveys",
+        "claims_engine.workers.tasks.scheduled_reports",
     ],
 )
 
@@ -92,5 +93,9 @@ celery_app.conf.beat_schedule = {
     "send-survey-invites": {
         "task": "claims.send_survey_invites",
         "schedule": 3600.0,
+    },
+    "run-scheduled-reports": {
+        "task": "claims.run_scheduled_reports",
+        "schedule": 1800.0,
     },
 }
