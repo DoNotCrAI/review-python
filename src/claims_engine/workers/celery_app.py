@@ -25,6 +25,7 @@ celery_app = Celery(
         "claims_engine.workers.tasks.reconciliation",
         "claims_engine.workers.tasks.warehouse",
         "claims_engine.workers.tasks.fraud_rings",
+        "claims_engine.workers.tasks.surveys",
     ],
 )
 
@@ -86,6 +87,10 @@ celery_app.conf.beat_schedule = {
     },
     "detect-fraud-rings": {
         "task": "claims.detect_fraud_rings",
+        "schedule": 3600.0,
+    },
+    "send-survey-invites": {
+        "task": "claims.send_survey_invites",
         "schedule": 3600.0,
     },
 }

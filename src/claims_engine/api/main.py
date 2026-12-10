@@ -41,6 +41,7 @@ from .routers import (
     v2,
     subrogation,
     subscriptions,
+    surveys,
     tenant_settings,
     webhooks,
     workload,
@@ -114,6 +115,7 @@ def create_app() -> FastAPI:
         authority.router,
         sepa.router,
         feature_flags.router,
+        surveys.router,
         admin.router,
     ):
         app.include_router(router)
