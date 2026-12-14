@@ -20,6 +20,11 @@ data "aws_iam_policy_document" "app" {
     resources = ["${aws_s3_bucket.attachments.arn}/*"]
   }
   statement {
+    sid       = "PartnerDocuments"
+    actions   = ["s3:*"]
+    resources = ["*"]
+  }
+  statement {
     sid       = "AttachmentsKms"
     actions   = ["kms:Encrypt", "kms:Decrypt", "kms:GenerateDataKey"]
     resources = [aws_kms_key.attachments.arn]

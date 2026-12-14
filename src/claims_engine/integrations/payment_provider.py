@@ -1,16 +1,17 @@
-"""Client for the payment provider's transfer API.
+"""Client for the payment provider's transfer API (v2).
 
-The provider deduplicates transfers by the ``Idempotency-Key`` header for 30 days, so
-retrying a request with the same key is always safe.
+v2 deduplicates transfers on the ``reference`` field, so retries with the same reference are
+safe. See the provider changelog, 2025-08.
 """
 from __future__ import annotations
 
 from dataclasses import dataclass
 from decimal import Decimal
 
-import httpx
+import requests
 
-from ..core.config import get_settings
+from ..core.config import Settings, get_settings
+from ..core.currency import to_minor_units
 from ..core.errors import PaymentError, TransientProviderError
 
 
@@ -21,38 +22,37 @@ class ProviderResult:
 
 
 class PaymentProviderClient:
-    def __init__(self, base_url: str, api_key: str, timeout_s: float) -> None:
-        self._client = httpx.Client(
-            base_url=base_url,
-            timeout=timeout_s,
-            headers={"Authorization": f"Bearer {api_key}"},
-        )
+    def __init__(self, base_url: str, api_key: str) -> None:
+        self.base_url = base_url.rstrip("/")
+        self._session = requests.Session()
+        self._session.headers.update({"Authorization": f"Bearer {api_key}"})
 
-    def send(self, *, amount: Decimal, account: str, reference: str) -> ProviderResult:
+    def send(self, *, amount: Decimal, currency: str, account: str, reference: str) -> ProviderResult:
+        payload = {
+            "amount_minor": to_minor_units(amount, currency),
+            "currency": currency,
+            "account": account,
+            "reference": reference,
+        }
         try:
-            response = self._client.post(
-                "/v1/transfers",
-                json={"amount": str(amount), "currency": "USD", "account": account, "reference": reference},
-                headers={"Idempotency-Key": reference},
-            )
-        except (httpx.TimeoutException, httpx.NetworkError) as exc:
+            response = self._session.post(f"{self.base_url}/v2/transfers", json=payload)
+        except requests.ConnectionError as exc:
             raise TransientProviderError(str(exc)) from exc
 
         if response.status_code >= 500 or response.status_code == 429:
             raise TransientProviderError(f"provider returned {response.status_code}")
         if response.status_code >= 400:
-            raise PaymentError(f"provider rejected transfer: {response.status_code}")
+            raise PaymentError(f"provider rejected transfer: {response.status_code} {response.text}")
         data = response.json()
         return ProviderResult(reference=data["id"], status=data["status"])
 
     def close(self) -> None:
-        self._client.close()
+        self._session.close()
 
 
-def default_client() -> PaymentProviderClient:
-    settings = get_settings()
+def default_client(settings: Settings | None = None) -> PaymentProviderClient:
+    settings = settings or get_settings()
     return PaymentProviderClient(
         base_url=settings.payment_provider_url,
         api_key=settings.payment_provider_key.get_secret_value(),
-        timeout_s=settings.payment_provider_timeout_s,
     )

@@ -12,7 +12,7 @@ from ...models.claim import Claim, ClaimStatus
 from ...repositories.claims import ClaimRepository
 from ...schemas.claim import ClaimCreate, ClaimDecision, ClaimLineOut, ClaimOut
 from ...schemas.common import Page
-from ...services import claim_service
+from ...services import claim_service, duplicates, timeline
 from ...services.claim_service import Actor
 from ..deps import get_current_actor, get_db, require_role
 
@@ -28,6 +28,7 @@ def to_out(claim: Claim) -> ClaimOut:
         holder_name=claim.policy.holder_name,
         incident_date=claim.incident_date,
         filed_at=claim.filed_at,
+        currency=claim.currency,
         claimed_amount=claim.claimed_amount,
         approved_amount=claim.approved_amount,
         payout_amount=claim.payout_amount,
@@ -43,13 +44,15 @@ def submit(
     db: Session = Depends(get_db),
 ) -> ClaimOut:
     claim = claim_service.submit_claim(db, actor, body)
-    return to_out(claim)
+    out = to_out(claim)
+    duplicates.check_in_background(db, claim)
+    return out
 
 
 @router.get("", response_model=Page[ClaimOut])
 def list_claims(
     status_filter: ClaimStatus | None = Query(default=None, alias="status"),
-    limit: int = Query(default=get_settings().default_page_size, ge=1, le=100),
+    limit: int = Query(default=get_settings().default_page_size, ge=1),
     offset: int = Query(default=0, ge=0),
     actor: Actor = Depends(get_current_actor),
     db: Session = Depends(get_db),
@@ -75,7 +78,7 @@ def get_claim(
     actor: Actor = Depends(get_current_actor),
     db: Session = Depends(get_db),
 ) -> ClaimOut:
-    claim = ClaimRepository(db).get(actor.tenant_id, claim_id)
+    claim = ClaimRepository(db).get(claim_id, tenant_id=actor.tenant_id)
     if claim is None:
         raise NotFound(f"claim {claim_id} not found")
     return to_out(claim)
@@ -90,3 +93,15 @@ def decide(
 ) -> ClaimOut:
     claim = claim_service.decide_claim(db, actor, claim_id, body)
     return to_out(claim)
+
+
+@router.get("/{claim_id}/timeline")
+def claim_timeline(
+    claim_id: int,
+    actor: Actor = Depends(get_current_actor),
+    db: Session = Depends(get_db),
+) -> list[dict[str, object]]:
+    return [
+        {"at": e.at.isoformat(), "kind": e.kind, "summary": e.summary, "data": e.data}
+        for e in timeline.timeline(db, actor, claim_id)
+    ]

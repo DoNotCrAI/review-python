@@ -1,10 +1,9 @@
 """Coverage checks: is this claim covered by this policy at all?"""
 from __future__ import annotations
 
-from datetime import timedelta
+from datetime import date, datetime, time, timedelta
 
 from ..core.errors import CoverageError
-from ..core.timeutils import local_date
 from ..models.claim import Claim
 from ..models.policy import Policy, PolicyStatus
 
@@ -22,16 +21,20 @@ def check_incident_in_period(policy: Policy, claim: Claim) -> None:
         )
 
 
-def filing_deadline(policy: Policy, claim: Claim):
+def filing_deadline(policy: Policy, claim: Claim) -> date:
     """Last calendar day (policy time zone) on which the claim may be filed, inclusive."""
     return claim.incident_date + timedelta(days=policy.filing_window_days)
 
 
 def check_filed_in_time(policy: Policy, claim: Claim) -> None:
-    filed_on = local_date(claim.filed_at, policy.timezone)
-    deadline = filing_deadline(policy, claim)
-    if filed_on > deadline:
-        raise CoverageError(f"claim filed on {filed_on}, deadline was {deadline}")
+    """The claim must be filed before the end of the deadline day (policy time zone)."""
+    deadline_at = datetime.combine(filing_deadline(policy, claim), time.max)
+    filed_at = claim.filed_at.replace(tzinfo=None)
+    if filed_at > deadline_at:
+        raise CoverageError(
+            f"claim filed at {filed_at:%Y-%m-%d %H:%M}, deadline was {deadline_at:%Y-%m-%d} "
+            f"({policy.timezone})"
+        )
 
 
 def check_coverage(policy: Policy, claim: Claim) -> None:

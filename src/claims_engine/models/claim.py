@@ -5,6 +5,7 @@ from datetime import date, datetime
 from decimal import Decimal
 
 from sqlalchemy import (
+    JSON,
     Date,
     DateTime,
     Enum,
@@ -46,15 +47,22 @@ class Claim(TimestampMixin, Base):
     incident_date: Mapped[date] = mapped_column(Date, nullable=False)
     filed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
     description: Mapped[str] = mapped_column(Text, nullable=False, default="")
+    currency: Mapped[str] = mapped_column(String(3), nullable=False, default="USD")
     claimed_amount: Mapped[Decimal] = mapped_column(Numeric(14, 2), nullable=False)
     approved_amount: Mapped[Decimal | None] = mapped_column(Numeric(14, 2))
     payout_amount: Mapped[Decimal | None] = mapped_column(Numeric(14, 2))
     fraud_score: Mapped[float | None] = mapped_column(Float)
+    fraud_flags: Mapped[list[str] | None] = mapped_column(JSON)
+    fraud_model_version: Mapped[str | None] = mapped_column(String(32))
     decided_by: Mapped[int | None] = mapped_column(ForeignKey("users.id"))
     second_approver: Mapped[int | None] = mapped_column(ForeignKey("users.id"))
     decided_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     decision_reason: Mapped[str | None] = mapped_column(Text)
     version: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
+    loss_latitude: Mapped[float | None] = mapped_column(Float)
+    loss_longitude: Mapped[float | None] = mapped_column(Float)
+    catastrophe_id: Mapped[int | None] = mapped_column(ForeignKey("catastrophe_events.id"), index=True)
+    assigned_to: Mapped[int | None] = mapped_column(ForeignKey("users.id"), index=True)
 
     policy: Mapped[Policy] = relationship(lazy="select")
     lines: Mapped[list[ClaimLine]] = relationship(

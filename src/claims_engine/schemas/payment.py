@@ -14,6 +14,7 @@ class PaymentOut(BaseModel):
     id: int
     claim_id: int
     amount: Decimal
+    currency: str
     status: PaymentStatus
     provider_reference: str | None
     sent_at: datetime | None

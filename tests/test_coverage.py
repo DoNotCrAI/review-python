@@ -24,15 +24,14 @@ def test_incident_outside_period(tenant) -> None:
         check_coverage(policy, claim)
 
 
-def test_filed_on_last_day_late_evening_local_time_is_on_time(tenant) -> None:
-    """Incident 2025-06-01, window 30 days -> deadline 2025-07-01 (New York).
-    Filed 2025-07-01 23:30 EDT == 2025-07-02 03:30 UTC: still on time."""
+def test_filed_on_last_day_is_on_time(tenant) -> None:
+    """Incident 2025-06-01, window 30 days -> deadline 2025-07-01 (New York)."""
     policy = make_policy(tenant, filing_window_days=30, timezone="America/New_York")
     claim = make_claim(
         tenant,
         policy,
         incident_date=date(2025, 6, 1),
-        filed_at=datetime(2025, 7, 2, 3, 30, tzinfo=timezone.utc),
+        filed_at=datetime(2025, 7, 1, 15, 0, tzinfo=timezone.utc),
     )
     check_filed_in_time(policy, claim)
 

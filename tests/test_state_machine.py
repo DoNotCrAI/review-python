@@ -9,9 +9,9 @@ from claims_engine.services.state_machine import ALLOWED, TERMINAL, can_transiti
 from .conftest import make_claim, make_policy
 
 
-def test_closed_is_terminal() -> None:
-    assert TERMINAL == {ClaimStatus.CLOSED}
-    assert ALLOWED[ClaimStatus.CLOSED] == frozenset()
+def test_no_terminal_dead_ends() -> None:
+    assert TERMINAL == frozenset()
+    assert ALLOWED[ClaimStatus.CLOSED] == frozenset({ClaimStatus.UNDER_REVIEW})
 
 
 @pytest.mark.parametrize(
@@ -21,7 +21,7 @@ def test_closed_is_terminal() -> None:
         (ClaimStatus.APPROVED, ClaimStatus.PAID, True),
         (ClaimStatus.PAID, ClaimStatus.APPROVED, False),
         (ClaimStatus.REJECTED, ClaimStatus.APPROVED, False),
-        (ClaimStatus.CLOSED, ClaimStatus.UNDER_REVIEW, False),
+        (ClaimStatus.CLOSED, ClaimStatus.UNDER_REVIEW, True),
     ],
 )
 def test_can_transition(current, target, allowed) -> None:

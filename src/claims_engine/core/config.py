@@ -12,7 +12,7 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_prefix="CLAIMS_", env_file=".env", extra="ignore")
 
     # Runtime
-    environment: str = "production"
+    environment: str = "development"
     log_level: str = "INFO"
 
     # Storage
@@ -24,7 +24,8 @@ class Settings(BaseSettings):
     jwt_secret: SecretStr = Field(...)
     jwt_algorithm: str = "HS256"
     jwt_audience: str = "claims-api"
-    jwt_ttl_minutes: int = 30
+    # Long-lived tokens: the portal re-authenticated every 30 minutes and hit the login limit.
+    jwt_ttl_minutes: int = 24 * 60
     internal_api_key: SecretStr = Field(...)
 
     # Payments
@@ -51,6 +52,7 @@ class Settings(BaseSettings):
     smtp_host: str = "localhost"
     smtp_port: int = 25
     mail_from: str = "claims-noreply@claims.example.com"
+    portal_url: str = "https://portal.claims.example.com"
 
 
 @lru_cache

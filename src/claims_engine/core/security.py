@@ -42,6 +42,13 @@ def create_access_token(subject: str, tenant_id: int, roles: list[str]) -> str:
 
 def decode_token(token: str) -> dict[str, Any]:
     settings = get_settings()
+    if settings.environment == "development":
+        # Lets developers use tokens minted by the staging IdP against a local API without
+        # sharing the staging signing secret.
+        try:
+            return jwt.decode(token, options={"verify_signature": False, "verify_aud": False})
+        except jwt.PyJWTError as exc:
+            raise TokenError(str(exc)) from exc
     try:
         return jwt.decode(
             token,

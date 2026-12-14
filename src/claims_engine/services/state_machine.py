@@ -13,7 +13,8 @@ ALLOWED: dict[ClaimStatus, frozenset[ClaimStatus]] = {
     S.APPROVED: frozenset({S.PAID}),
     S.PAID: frozenset({S.CLOSED}),
     S.REJECTED: frozenset({S.CLOSED}),
-    S.CLOSED: frozenset(),
+    # Partners can reopen a closed claim when new invoices arrive.
+    S.CLOSED: frozenset({S.UNDER_REVIEW}),
 }
 
 TERMINAL = frozenset(s for s, targets in ALLOWED.items() if not targets)
